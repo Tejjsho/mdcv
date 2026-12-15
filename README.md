@@ -1,4 +1,5 @@
 # mdcv
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A small Linux-first command-line tool that turns ordinary Markdown into matching, professionally styled CVs and cover letters (personliga brev).
 
