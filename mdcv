@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Convert Markdown application documents to themed PDF files."""
+import argparse
+import html
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parent
+THEMES = ROOT / "themes"
+VERSION = "0.1.0"
+
+
+def available_themes():
+    return sorted(p.stem for p in THEMES.glob("*.css") if p.stem != "base")
+
+
+def resolve_theme(value):
+    if value in available_themes():
+        return THEMES / f"{value}.css"
+    path = Path(value).expanduser().resolve()
+    if path.is_file() and path.suffix.lower() == ".css":
+        return path
+    raise ValueError(f"Unknown theme: {value}. Choose {', '.join(available_themes())} or a CSS file.")
+
+
+def convert(source, destination, theme, lang):
+    fragment = subprocess.run(
+        ["pandoc", "--from=markdown", "--to=html5", str(source)],
+        cwd=source.parent, check=True, stdout=subprocess.PIPE,
+    ).stdout.decode("utf-8")
+    document = (
+        '<!doctype html>\n<html lang="' + html.escape(lang, quote=True) + '">\n'
+        '<head><meta charset="utf-8"><title>' + html.escape(source.stem) + '</title></head>\n'
+        '<body><main>\n' + fragment + '\n</main></body></html>\n'
+    )
+    # Render beside the destination, then atomically replace it only on success.
+    with tempfile.TemporaryDirectory(prefix=".mdcv-", dir=destination.parent) as tmp:
+        temporary_pdf = Path(tmp) / "document.pdf"
+        subprocess.run([
+            "weasyprint", "--stylesheet", str(THEMES / "base.css"),
+            "--stylesheet", str(theme), "--base-url", source.parent.as_uri() + "/",
+            "-", str(temporary_pdf),
+        ], input=document.encode("utf-8"), check=True, cwd=source.parent)
+        temporary_pdf.replace(destination)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"mdcv {VERSION}")
+    commands = parser.add_subparsers(dest="command", required=True)
+    build = commands.add_parser("build", help="convert one or more Markdown files")
+    build.add_argument("files", nargs="+", type=Path, help="Markdown input files")
+    build.add_argument("-t", "--theme", default="modern", help="built-in theme or CSS path (default: modern)")
+    build.add_argument("-o", "--output", type=Path, default=Path("output"), help="output directory (default: output)")
+    build.add_argument("--lang", default="en", help="document language, e.g. sv or en (default: en)")
+    build.add_argument("--force", action="store_true", help="replace existing PDFs")
+    commands.add_parser("themes", help="list built-in themes")
+    args = parser.parse_args(argv)
+    if args.command == "themes":
+        print("\n".join(available_themes()))
+        return 0
+    try:
+        theme = resolve_theme(args.theme)
+        inputs = [p.expanduser().resolve() for p in args.files]
+        output = args.output.expanduser().resolve()
+        targets = [output / (p.stem + ".pdf") for p in inputs]
+        for p in inputs:
+            if not p.is_file() or p.suffix.lower() not in {".md", ".markdown"}:
+                raise ValueError(f"Not a Markdown file: {p}")
+        if len(set(targets)) != len(targets):
+            raise ValueError("Two inputs have the same PDF filename; build them separately.")
+        for target in targets:
+            if target.exists() and not args.force:
+                raise ValueError(f"Output exists: {target}. Use --force to replace it.")
+        for command in ("pandoc", "weasyprint"):
+            if not shutil.which(command):
+                raise ValueError(f"Missing dependency: {command}. See README.md for installation.")
+        output.mkdir(parents=True, exist_ok=True)
+        for source, target in zip(inputs, targets):
+            convert(source, target, theme, args.lang)
+            print(f"Created {target}")
+        return 0
+    except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+        print(f"mdcv: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

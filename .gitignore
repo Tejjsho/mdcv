@@ -1,0 +1,16 @@
+# Additional personal input files
+/input/*
+!/input/cv.md
+!/input/letter.md
+
+# Generated documents
+/output/*
+*.pdf
+!/output/cv.pdf
+!/output/letter.pdf
+
+# Other
+/private/
+__pycache__/
+*.py[cod]
+.venv/

@@ -1,0 +1,53 @@
+/* Studio: shared CV / personal letter theme for mdcv.
+   Optional Pandoc fenced divs: .nameplate, .entry, .recipient, .signature.
+   Ordinary Markdown is supported without these classes. */
+@page { size: A4; margin: 16mm 19mm 18mm; }
+:root {
+  --accent: #214653;
+  --ink: #26333b;
+  --muted: #52646b;
+  --rule: #c6d6d9;
+  --body-font: "Liberation Sans", "DejaVu Sans", sans-serif;
+  --heading-font: "Liberation Sans", "DejaVu Sans", sans-serif;
+}
+body { font-size: 10.5pt; line-height: 1.48; }
+/* Explicit header: handles multiple paragraphs, lists and links. */
+.nameplate {
+  background: var(--accent); color: #fff;
+  padding: 6mm 8mm 5mm; margin: 0 0 7mm;
+  border-bottom: 2mm solid #82a6a7; break-inside: avoid;
+}
+.nameplate h1, main > h1:first-child {
+  font-size: 29pt; letter-spacing: 0.3pt; color: #fff;
+  margin: 0; line-height: 1.12;
+}
+.nameplate p { font-size: 10pt; margin: 2mm 0 0; color: #f0f5f5; }
+.nameplate ul { font-size: 10pt; margin: 2mm 0 0; }
+.nameplate a, .nameplate em, main > h1:first-child + p a,
+main > h1:first-child + p em, main > h1:first-child + ul a { color: #fff; }
+/* Plain Markdown fallback, including headings followed by a list. */
+main > h1:first-child { background: var(--accent); padding: 6mm 8mm 3mm; }
+main > h1:first-child + p, main > h1:first-child + ul {
+  background: var(--accent); color: #f0f5f5; font-size: 10pt;
+  padding: 0 8mm 5mm; margin: 0 0 7mm;
+  border: 0; border-bottom: 2mm solid #82a6a7;
+}
+main > h1:first-child + ul { padding-left: 13mm; }
+/* Section hierarchy */
+h2 {
+  font-size: 12pt; font-weight: 700; color: var(--accent);
+  letter-spacing: 0.65pt; margin: 5mm 0 2.5mm;
+  padding: 0 0 1.6mm; border-bottom: 0.8pt solid var(--rule);
+}
+h3 { font-size: 11pt; color: var(--ink); margin: 3mm 0 0.8mm; }
+h3 + p { margin-bottom: 1.5mm; }
+h3 + p > em:only-child { font-size: 9.5pt; color: var(--muted); }
+.entry { margin: 0 0 3mm; break-inside: avoid; }
+.entry h3 { margin-top: 0; }
+.entry > :last-child { margin-bottom: 0; }
+p { margin: 0 0 2.7mm; }
+ul, ol { margin: 1mm 0 2.8mm; padding-left: 5mm; }
+li { margin-bottom: 0.8mm; }
+li::marker { color: var(--accent); }
+.recipient { color: var(--muted); font-size: 10pt; margin-bottom: 5mm; break-inside: avoid; }
+.signature { margin-top: 5mm; break-inside: avoid; }

@@ -1,0 +1,6 @@
+/* Swiss-inspired: editorial typography, asymmetric emphasis and rust accents. */
+:root { --accent: #9e3828; --ink: #232323; --muted: #505050; --rule: #d3c4c0; }
+@page { margin: 20mm 21mm; }
+h1 { color: var(--ink); font-size: 34pt; letter-spacing: -1pt; }
+h2 { text-transform: uppercase; letter-spacing: 1.3pt; font-size: 11pt; border-bottom: none; border-left: 2.5pt solid var(--accent); padding: 0 0 0 3mm; }
+main > h1:first-child + p { border-bottom: 2pt solid var(--accent); padding-bottom: 4mm; }

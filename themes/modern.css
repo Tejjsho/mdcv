@@ -1,0 +1,10 @@
+/* Modern: slate-blue nameplate and clean section dividers. */
+:root { --accent: #23465d; --rule: #b7c9d4; }
+main > h1:first-child {
+  background: var(--accent); color: white; margin: 0; padding: 7mm 8mm 2mm;
+}
+main > h1:first-child + p {
+  background: var(--accent); color: #eef5f8; padding: 0 8mm 5mm; border: 0; margin-bottom: 7mm;
+}
+main > h1:first-child + p a { color: #eef5f8; }
+h2 { letter-spacing: 0.35pt; }
